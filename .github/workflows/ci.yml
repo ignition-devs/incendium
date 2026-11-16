@@ -9,7 +9,7 @@ on:
 
 jobs:
   pre-commit:
-    uses: coatl-dev/workflows/.github/workflows/pre-commit.yml@0d8d2f45676648a5770bb2f9bb5678bf789db46c # v7.1.3
+    uses: coatl-dev/workflows/.github/workflows/pre-commit.yml@65d1a1eda04de5bb54bd5057b3ebe4b7c8fa4b45 # v7.1.6
     with:
       skip-hooks: 'pylint'
       python-version: |
@@ -18,7 +18,7 @@ jobs:
 
   pylint:
     needs: pre-commit
-    uses: coatl-dev/workflows/.github/workflows/pylint.yml@0d8d2f45676648a5770bb2f9bb5678bf789db46c # v7.1.3
+    uses: coatl-dev/workflows/.github/workflows/pylint.yml@65d1a1eda04de5bb54bd5057b3ebe4b7c8fa4b45 # v7.1.6
     with:
       path: 'src'
 
@@ -49,11 +49,11 @@ jobs:
 
   tox-package:
     if: ${{ github.event_name == 'pull_request' }}
-    uses: coatl-dev/workflows/.github/workflows/tox-docker.yml@0d8d2f45676648a5770bb2f9bb5678bf789db46c # v7.1.3
+    uses: coatl-dev/workflows/.github/workflows/tox-docker.yml@65d1a1eda04de5bb54bd5057b3ebe4b7c8fa4b45 # v7.1.6
 
   tox-stubs:
     if: ${{ github.event_name == 'pull_request' }}
-    uses: coatl-dev/workflows/.github/workflows/tox.yml@0d8d2f45676648a5770bb2f9bb5678bf789db46c # v7.1.3
+    uses: coatl-dev/workflows/.github/workflows/tox.yml@65d1a1eda04de5bb54bd5057b3ebe4b7c8fa4b45 # v7.1.6
     with:
       python-versions: |
         3.10
