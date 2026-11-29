@@ -9,13 +9,13 @@ enum34==1.1.10 \
     --hash=sha256:c3858660960c984d6ab0ebad691265180da2b43f07e061c0f8dca9ef3cffd328 \
     --hash=sha256:cce6a7477ed816bd2542d03d53db9f0db935dd013b70f336a95c73979289f248
     # via ignition-api
-ignition-api==8.3.10.post1 \
-    --hash=sha256:c2a6cea1893ceeba6b7f981e51de0cca756e76aa3f0a6487681cb39fdfc4eed4 \
-    --hash=sha256:d32bce4f082a868ad3be591453c494863ce6f85931584a7e10da547af283d238
+ignition-api==8.3.10.post3 \
+    --hash=sha256:1cef2513aeaed24c773edf3567a09d4ebafe1ab5e360100427f35365c5becde6 \
+    --hash=sha256:4ee0bb46b0633a3175a8540c866ad82c96dbacaab0ec2512589f5411e8f5b4dc
     # via -r requirements.in
-java-api==17.26.5 \
-    --hash=sha256:9bb74897b0838d6e87a8dc118a56c284fdf660f9db2f2dfbe5b95b672af9cf1e \
-    --hash=sha256:bf68ebcd91e9c8ea222fed6e13e989745eecc2ae8679984b9a9a3b03c1a64edb
+java-api==17.26.6 \
+    --hash=sha256:8c9a40f9626930420b4cf3b97ebfe5f91acf3c02416ab89e7296bddbc1cfb93b \
+    --hash=sha256:d15c289b169f2b6339c69d09870a4c966e18850db415d448727cc626db4153a1
     # via ignition-api
 typing==3.10.0.0 \
     --hash=sha256:12fbdfbe7d6cca1a42e485229afcb0b0c8259258cfb919b8a5e2a5c953742f89 \
