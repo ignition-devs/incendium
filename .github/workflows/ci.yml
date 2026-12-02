@@ -8,8 +8,8 @@ on:
       - main
 
 jobs:
-  pre-commit:
-    uses: coatl-dev/workflows/.github/workflows/pre-commit.yml@c162b4f86c1f53e67214af8cf85fca77d41492d5 # v7.1.7
+  prek:
+    uses: coatl-dev/workflows/.github/workflows/prek.yml@c162b4f86c1f53e67214af8cf85fca77d41492d5 # v7.1.7
     with:
       skip-hooks: 'pylint'
       python-version: |
@@ -17,7 +17,7 @@ jobs:
         3.15
 
   pylint:
-    needs: pre-commit
+    needs: prek
     uses: coatl-dev/workflows/.github/workflows/pylint.yml@c162b4f86c1f53e67214af8cf85fca77d41492d5 # v7.1.7
     with:
       path: 'src'
@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Jython
-        uses: coatl-dev/actions/setup-jython@c339f0299e21b3b28b42414e3ea474d33468713c # v7.1.5
+        uses: coatl-dev/actions/setup-jython@b3c36c73dc16c5ef69450c65c576ec21732ccc78 # v7.1.7
         id: setup-jython
         with:
           jython-version: '2.7.3'
