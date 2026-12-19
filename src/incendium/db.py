@@ -268,6 +268,57 @@ class TransactionManager(object):
         system.db.closeTransaction(self.transaction_id)
 
 
+def _collect_out_params(
+    call,  # type: Any
+    out_params=None,  # type: Optional[List[OutParam]]
+):
+    # type: (...) -> DictIntStringAny
+    """Collect OUTPUT parameter values from a stored procedure call.
+
+    Args:
+        call: The executed stored procedure call.
+        out_params: A list containing all OUTPUT parameters as OutParam
+            objects. Optional.
+
+    Returns:
+        A Python dictionary of OUTPUT parameters.
+    """
+    result = {}  # type: DictIntStringAny
+    for o_param in out_params or []:
+        result[o_param.name_or_index] = call.getOutParamValue(o_param.name_or_index)
+    return result
+
+
+def _register_sp_params(
+    call,  # type: Any
+    in_params=None,  # type: Optional[List[InParam]]
+    out_params=None,  # type: Optional[List[OutParam]]
+    get_ret_val=False,  # type: bool
+    return_type_code=system.db.INTEGER,  # type: int
+):
+    # type: (...) -> None
+    """Register parameters on a stored procedure call.
+
+    Args:
+        call: The stored procedure call to register parameters on.
+        in_params: A list containing all INPUT parameters as InParam
+            objects. Optional.
+        out_params: A list containing all OUTPUT parameters as OutParam
+            objects. Optional.
+        get_ret_val: A flag indicating whether to register a return
+            parameter. Optional.
+        return_type_code: The return value Type Code. Optional.
+    """
+    for i_param in in_params or []:
+        call.registerInParam(i_param.name_or_index, i_param.type_code, i_param.value)
+
+    for o_param in out_params or []:
+        call.registerOutParam(o_param.name_or_index, o_param.type_code)
+
+    if get_ret_val:
+        call.registerReturnParam(return_type_code)
+
+
 def _execute_sp(
     stored_procedure,  # type: AnyStr
     database="",  # type: AnyStr
@@ -319,30 +370,20 @@ def _execute_sp(
         skipAudit=skip_audit,
     )
 
-    if in_params is not None:
-        for i_param in in_params:
-            call.registerInParam(
-                i_param.name_or_index, i_param.type_code, i_param.value
-            )
-
-    if out_params is not None:
-        for o_param in out_params:
-            call.registerOutParam(o_param.name_or_index, o_param.type_code)
-
-    if get_ret_val:
-        call.registerReturnParam(return_type_code)
+    _register_sp_params(
+        call,
+        in_params=in_params,
+        out_params=out_params,
+        get_ret_val=get_ret_val,
+        return_type_code=return_type_code,
+    )
 
     system.db.execSProcCall(call)
 
-    _out_params = {}
-    if out_params is not None and get_out_params:
-        for o_param in out_params:
-            _out_params[o_param.name_or_index] = call.getOutParamValue(
-                o_param.name_or_index
-            )
-
     return {
-        "output_params": _out_params,
+        "output_params": (
+            _collect_out_params(call, out_params) if get_out_params else {}
+        ),
         "result_set": call.getResultSet() if get_result_set else BasicDataset(),
         "return_value": call.getReturnValue() if get_ret_val else None,
         "update_count": call.getUpdateCount() if get_update_count else -1,
