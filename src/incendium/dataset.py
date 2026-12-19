@@ -11,7 +11,7 @@ from __future__ import unicode_literals
 
 __all__ = ["from_list_of_dicts", "to_json", "to_jsonobject", "to_xml"]
 
-from typing import Any, List, Optional, Set
+from typing import Any, List, Optional, Set, Tuple
 
 import system.dataset
 import system.date
@@ -130,6 +130,59 @@ def _format_value(obj, header=""):
     return _obj
 
 
+def _format_json_bounds(root, is_root):
+    # type: (Optional[AnyStr], bool) -> Tuple[AnyStr, AnyStr]
+    """Return the opening and closing strings of a JSON representation.
+
+    Args:
+        root: The value of the header.
+        is_root: True if we are at the root, False otherwise.
+
+    Returns:
+        A tuple containing the opening and closing strings.
+    """
+    if root is None:
+        return "[", "]"
+    if is_root:
+        return '{{"{}":['.format(root), "]}"
+    return '"{}":['.format(root), "]"
+
+
+def _format_json_row(row, headers):
+    # type: (Any, List[AnyStr]) -> AnyStr
+    """Format a Dataset row as a JSON object string.
+
+    Args:
+        row: The row to format.
+        headers: The names of the row's columns.
+
+    Returns:
+        The row as a JSON object string.
+    """
+    parts = []
+    for header in headers:
+        val = _format_value(row[header], header)
+        if isinstance(row[header], Dataset):
+            parts.append(val)
+        else:
+            parts.append('"{}":{}'.format(header, val))
+    return "{" + ",".join(parts) + "}"
+
+
+def _format_json_rows(dataset, headers):
+    # type: (Dataset, List[AnyStr]) -> AnyStr
+    """Format the rows of a Dataset as a JSON array body.
+
+    Args:
+        dataset: The input dataset.
+        headers: The names of the dataset's columns.
+
+    Returns:
+        The rows as a comma-separated JSON array body.
+    """
+    return ",".join(_format_json_row(row, headers) for row in dataset)
+
+
 def _to_json(dataset, root=None, is_root=True):
     # type: (Dataset, Optional[AnyStr], bool) -> AnyStr
     """Return a string JSON representation of the Dataset.
@@ -144,30 +197,9 @@ def _to_json(dataset, root=None, is_root=True):
     Returns:
         The string JSON representation of the dataset.
     """
-    headers = dataset.getColumnNames()
-    columns = dataset.getColumnCount()
-    rows = dataset.getRowCount()
-    ret_str = ("{" if is_root and root is not None else "") + (
-        '"{}":['.format(root) if root is not None else "["
-    )
-    col_count = 0
-
-    for row_count, row in enumerate(dataset, start=1):
-        ret_str += "{"
-        for header in headers:
-            col_count += 1
-            val = _format_value(row[header], header)
-            comma = "," if col_count < columns else ""
-            if isinstance(row[header], Dataset):
-                ret_str += "{}{}".format(val, comma)
-            else:
-                ret_str += '"{}":{}{}'.format(header, val, comma)
-        ret_str += "{}{}".format("}", "," if row_count < rows else "")
-        col_count = 0
-    ret_str += "]"
-    ret_str += "}" if is_root and root is not None else ""
-
-    return ret_str
+    prefix, suffix = _format_json_bounds(root, is_root)
+    rows = _format_json_rows(dataset, dataset.getColumnNames())
+    return prefix + rows + suffix
 
 
 def _to_jsonobject(dataset):
