@@ -13,14 +13,13 @@ jobs:
     uses: coatl-dev/workflows/.github/workflows/tox.yml@c162b4f86c1f53e67214af8cf85fca77d41492d5 # v7.1.7
     with:
       python-versions: |
-        3.9
         3.10
         3.11
         3.12
       working-directory: stubs
 
   pypi-publish-package:
-    needs: [tox-package]
+    needs: [tox-package, tox-stubs]
     uses: coatl-dev/workflows/.github/workflows/pypi-upload.yml@c162b4f86c1f53e67214af8cf85fca77d41492d5 # v7.1.7
     with:
       python-version: '2.7'
@@ -30,7 +29,7 @@ jobs:
       password: ${{ secrets.PYPI_API_TOKEN_INCENDIUM_PKG }}
 
   pypi-publish-stubs:
-    needs: [tox-stubs]
+    needs: [tox-package, tox-stubs]
     uses: coatl-dev/workflows/.github/workflows/pypi-upload.yml@c162b4f86c1f53e67214af8cf85fca77d41492d5 # v7.1.7
     with:
       python-version: '3.12'
