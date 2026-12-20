@@ -29,6 +29,7 @@ from typing import Any, List, Optional, Tuple, Type, TypedDict, Union
 import system.db
 import system.util
 from com.inductiveautomation.ignition.common import BasicDataset
+from com.inductiveautomation.ignition.common.script.builtin import SProcCall
 from java.lang import Thread
 
 from incendium.helper.types import AnyStr, DictIntStringAny
@@ -269,7 +270,7 @@ class TransactionManager(object):
 
 
 def _collect_out_params(
-    call,  # type: Any
+    call,  # type: SProcCall
     out_params=None,  # type: Optional[List[OutParam]]
 ):
     # type: (...) -> DictIntStringAny
@@ -290,7 +291,7 @@ def _collect_out_params(
 
 
 def _register_sp_params(
-    call,  # type: Any
+    call,  # type: SProcCall
     in_params=None,  # type: Optional[List[InParam]]
     out_params=None,  # type: Optional[List[OutParam]]
     get_ret_val=False,  # type: bool
